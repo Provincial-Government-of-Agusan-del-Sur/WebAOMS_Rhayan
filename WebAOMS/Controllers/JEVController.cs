@@ -2105,6 +2105,7 @@ public ActionResult grid_import_null_grid([DataSourceRequest] DataSourceRequest 
             }
             recompany.Dispose();
             var header_data = "";
+            decimal totalhash;
 
             var string_with_your_data = "";
             double totalMoney = 0.00;
@@ -2127,6 +2128,7 @@ public ActionResult grid_import_null_grid([DataSourceRequest] DataSourceRequest 
             }
             intRecCount = rec.Rows.Count;
             rec.Dispose();
+            totalhash = (TotalCheckFieldHash * 100) + (intRecCount * 200);
             header_data = companyname + ((TotalCheckFieldHash * 100) + (intRecCount * 200)).ToString("00000000000000000000") + intRecCount.ToString("000000") + totmoney.ToString("0000000000000000") + Environment.NewLine;
             //header_data = companyname + (totalMoney * 100).ToString("000000000000000") + (TotalCheckFieldHash * 100).ToString("0000000000000000000") + intRecCount.ToString("00000") + " " + ATMBatchNo.ToString("00000") + Environment.NewLine;
 
@@ -2134,8 +2136,27 @@ public ActionResult grid_import_null_grid([DataSourceRequest] DataSourceRequest 
             var byteArray = Encoding.Default.GetBytes(string_with_your_data);
             var stream = new MemoryStream(byteArray);
 
+            //Insert acic file for printing log
+            ISfn.ExcecuteNoneQuery("update [fmis].[dbo].[tblAMIS_AA_Print] set HashTotal="+ totalhash + " where  AcicName = '" + cntrlno + "'");
+           
             return File(stream, "application/text", cntrlno + ".txt");
         }
+
+        //public ActionResult save_edit_special(string Compensation_col_temp_id, double Amount, Int64 eid, Int64 batchno)
+        //{
+        //    string isdecrypt = Compensation_col_temp_id.SDecrypt();
+        //    if (isdecrypt == "0")
+        //    {
+        //        ISfn.ExcecuteNoneQuery("execute pmis.epay.usp_update_Special_Payroll_col @value = '" + Amount + "',@batchno = '" + batchno + "',@eid = '" + eid + "'");
+        //        return JavaScript("toastr.success('Amount successfully saved...', 'Success');");
+        //    }
+        //    else
+        //    {
+        //        ISfn.ExcecuteNoneQuery("update [pmis].[epay].[tbl_t_Special_Payroll_col] set Value = '" + Amount + "'  where t_Compensation_col_temp_id = " + Compensation_col_temp_id.SDecrypt() + "");
+        //        return JavaScript("toastr.success('Amount updated saved...', 'Success');");
+        //    }
+        //}
+
         public PartialViewResult _JEV_Entries_T1()
         {
             return PartialView("_JEV_Entries_T1");
